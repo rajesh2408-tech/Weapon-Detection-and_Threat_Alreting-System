@@ -46,3 +46,25 @@ media/*.keras
 # =========================
 *.tmp
 *.temp
+
+# ML Dataset
+media/train/
+media/val/
+
+# Large Models
+media/*.keras
+
+# User uploads
+media/uploads/
+media/upload/
+
+# Virtual Environment
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# macOS
+.DS_Store
