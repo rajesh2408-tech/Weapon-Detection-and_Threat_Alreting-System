@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Live Weapon Detection
+    </title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #10131a;
+            color: white;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 40px auto;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #bbbbbb;
+            margin-bottom: 30px;
+        }
+
+        .camera-container {
+            position: relative;
+            max-width: 720px;
+            margin: auto;
+            border-radius: 15px;
+            overflow: hidden;
+            background: black;
+            border: 2px solid #333;
+        }
+
+        video {
+            width: 100%;
+            display: block;
+        }
+
+        canvas {
+            display: none;
+        }
+
+        .prediction-box {
+            margin: 25px auto;
+            padding: 20px;
+            max-width: 720px;
+            background: #1b202a;
+            border-radius: 12px;
+        }
+
+        .prediction-box h2 {
+            margin-top: 0;
+        }
+
+        #result {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        #confidence {
+            margin-top: 10px;
+            font-size: 20px;
+        }
+
+        .buttons {
+            margin-top: 20px;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 22px;
+            margin: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .start-btn {
+            background: #2e9c5b;
+            color: white;
+        }
+
+        .stop-btn {
+            background: #cf4444;
+            color: white;
+        }
+
+        .back-btn {
+            background: #3f6ad8;
+            color: white;
+        }
+
+        #status {
+            margin-top: 15px;
+            color: #cccccc;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>
+        Live Weapon Detection
+    </h1>
+
+    <p class="description">
+        Allow camera access to perform
+        live weapon classification.
+    </p>
+
+    <div class="camera-container">
+
+        <video
+            id="video"
+            autoplay
+            playsinline
+        ></video>
+
+        <canvas
+            id="canvas"
+            width="224"
+            height="224"
+        ></canvas>
+
+    </div>
+
+    <div class="prediction-box">
+
+        <h2>
+            Detection Result
+        </h2>
+
+        <div id="result">
+            Waiting...
+        </div>
+
+        <div id="confidence">
+            Confidence: --
+        </div>
+
+        <div id="status">
+            Camera not started
+        </div>
+
+    </div>
+
+    <div class="buttons">
+
+        <button
+            class="start-btn"
+            onclick="startCamera()"
+        >
+            Start Camera
+        </button>
+
+        <button
+            class="stop-btn"
+            onclick="stopCamera()"
+        >
+            Stop Camera
+        </button>
+
+        <button
+            class="back-btn"
+            onclick="window.location.href='/userHome'"
+        >
+            Back
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const video =
+        document.getElementById("video");
+
+    const canvas =
+        document.getElementById("canvas");
+
+    const ctx =
+        canvas.getContext("2d");
+
+    const resultElement =
+        document.getElementById("result");
+
+    const confidenceElement =
+        document.getElementById("confidence");
+
+    const statusElement =
+        document.getElementById("status");
+
+
+    let stream = null;
+
+    let detectionInterval = null;
+
+    let requestInProgress = false;
+
+
+    async function startCamera() {
+
+        try {
+
+            stream =
+                await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: {
+                            ideal: 640
+                        },
+
+                        height: {
+                            ideal: 480
+                        }
+                    },
+
+                    audio: false
+                });
+
+
+            video.srcObject = stream;
+
+            statusElement.innerText =
+                "Camera active";
+
+
+            if (detectionInterval) {
+
+                clearInterval(
+                    detectionInterval
+                );
+
+            }
+
+
+            detectionInterval =
+                setInterval(
+                    captureAndPredict,
+                    1000
+                );
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            statusElement.innerText =
+                "Camera permission denied or unavailable";
+
+        }
+
+    }
+
+
+    function stopCamera() {
+
+        if (detectionInterval) {
+
+            clearInterval(
+                detectionInterval
+            );
+
+            detectionInterval = null;
+        }
+
+
+        if (stream) {
+
+            stream
+                .getTracks()
+                .forEach(
+                    track => track.stop()
+                );
+
+            stream = null;
+        }
+
+
+        video.srcObject = null;
+
+        resultElement.innerText =
+            "Stopped";
+
+        confidenceElement.innerText =
+            "Confidence: --";
+
+        statusElement.innerText =
+            "Camera stopped";
+
+    }
+
+
+    async function captureAndPredict() {
+
+        if (
+            !stream ||
+            requestInProgress ||
+            video.readyState < 2
+        ) {
+            return;
+        }
+
+
+        requestInProgress = true;
+
+
+        try {
+
+            ctx.drawImage(
+                video,
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+
+            const image =
+                canvas.toDataURL(
+                    "image/jpeg",
+                    0.8
+                );
+
+
+            const response =
+                await fetch(
+                    "/livePredict",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            image: image
+                        })
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.error ||
+                    "Prediction failed"
+                );
+
+            }
+
+
+            resultElement.innerText =
+                data.result;
+
+
+            confidenceElement.innerText =
+                "Confidence: " +
+                data.confidence +
+                "%";
+
+
+            statusElement.innerText =
+                "Live detection running";
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            statusElement.innerText =
+                "Prediction error";
+
+        } finally {
+
+            requestInProgress = false;
+
+        }
+
+    }
+
+
+    window.addEventListener(
+        "beforeunload",
+        stopCamera
+    );
+
+</script>
+
+</body>
+
+</html>

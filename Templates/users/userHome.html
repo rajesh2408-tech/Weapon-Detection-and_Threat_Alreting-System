@@ -1,0 +1,1185 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        User Dashboard | Real-Time Weapon Detection
+    </title>
+
+    <!-- Font Awesome -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+    >
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Orbitron:wght@500;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0a0015;
+            color: #e0e0ff;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ==============================
+           BACKGROUND
+        ============================== */
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+
+            background:
+                radial-gradient(
+                    circle at 20% 25%,
+                    rgba(0, 255, 255, 0.07) 0%,
+                    transparent 45%
+                ),
+                radial-gradient(
+                    circle at 80% 80%,
+                    rgba(180, 0, 255, 0.06) 0%,
+                    transparent 55%
+                );
+
+            z-index: -2;
+        }
+
+        .bg-neon {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .neon-orb {
+            position: absolute;
+            border-radius: 50%;
+
+            background: linear-gradient(
+                135deg,
+                rgba(0, 255, 255, 0.14),
+                rgba(80, 120, 255, 0.07)
+            );
+
+            filter: blur(90px);
+            opacity: 0.65;
+
+            animation:
+                floatNeon 55s infinite ease-in-out;
+        }
+
+        .neon-orb:nth-child(1) {
+            width: 800px;
+            height: 800px;
+            top: -30%;
+            left: -25%;
+            animation-duration: 70s;
+        }
+
+        .neon-orb:nth-child(2) {
+            width: 650px;
+            height: 650px;
+            bottom: -20%;
+            right: -20%;
+
+            background: linear-gradient(
+                135deg,
+                rgba(200, 0, 255, 0.11),
+                rgba(255, 80, 180, 0.07)
+            );
+
+            animation-duration: 90s;
+            animation-delay: 12s;
+        }
+
+        .neon-orb:nth-child(3) {
+            width: 500px;
+            height: 500px;
+            top: 45%;
+            right: 15%;
+            animation-duration: 60s;
+            animation-delay: 25s;
+        }
+
+        @keyframes floatNeon {
+
+            0%,
+            100% {
+                transform:
+                    translate(0, 0)
+                    rotate(0deg);
+            }
+
+            25% {
+                transform:
+                    translate(200px, 140px)
+                    rotate(12deg);
+            }
+
+            50% {
+                transform:
+                    translate(-140px, 220px)
+                    rotate(-18deg);
+            }
+
+            75% {
+                transform:
+                    translate(160px, -150px)
+                    rotate(28deg);
+            }
+        }
+
+
+        /* ==============================
+           NAVBAR
+        ============================== */
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+
+            background:
+                rgba(10, 5, 35, 0.88);
+
+            backdrop-filter: blur(12px);
+
+            border-bottom:
+                1px solid rgba(0, 255, 255, 0.2);
+
+            z-index: 1000;
+
+            padding: 1.2rem 0;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            color: #00ffff;
+
+            font-size: 1.7rem;
+            font-weight: 700;
+
+            text-decoration: none;
+
+            display: flex;
+            align-items: center;
+
+            font-family:
+                'Orbitron',
+                sans-serif;
+        }
+
+        .nav-logo i {
+            margin-right: 0.9rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-btn {
+            color: #d0e0ff;
+
+            text-decoration: none;
+
+            font-weight: 500;
+
+            padding:
+                0.7rem 1.1rem;
+
+            border-radius: 50px;
+
+            transition:
+                all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background:
+                rgba(0, 255, 255, 0.22);
+
+            color: #00ffff;
+
+            box-shadow:
+                0 0 16px
+                rgba(0, 255, 255, 0.5);
+        }
+
+        .live-nav {
+            color: #00ff9d;
+
+            border:
+                1px solid
+                rgba(0, 255, 157, 0.4);
+        }
+
+        .live-nav:hover {
+            color: #00ff9d;
+
+            background:
+                rgba(0, 255, 157, 0.15);
+
+            box-shadow:
+                0 0 18px
+                rgba(0, 255, 157, 0.5);
+        }
+
+        .menu-toggle {
+            display: none;
+
+            font-size: 2.2rem;
+
+            color: #00ffff;
+
+            cursor: pointer;
+        }
+
+
+        /* ==============================
+           HERO
+        ============================== */
+
+        .hero-section {
+            height: 60vh;
+            min-height: 500px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            text-align: center;
+
+            position: relative;
+            overflow: hidden;
+        }
+
+        #transitCanvas {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+
+            max-width: 900px;
+
+            padding:
+                3rem 2rem;
+
+            background:
+                rgba(10, 5, 40, 0.65);
+
+            backdrop-filter:
+                blur(14px);
+
+            border-radius: 24px;
+
+            border:
+                1px solid
+                rgba(0, 255, 255, 0.25);
+
+            box-shadow:
+                0 20px 60px
+                rgba(0, 0, 0, 0.6);
+        }
+
+        .hero-content h1 {
+            font-family:
+                'Orbitron',
+                sans-serif;
+
+            font-size: 4rem;
+
+            color: #00ffff;
+
+            text-shadow:
+                0 0 20px #00ffff;
+
+            margin-bottom: 1.2rem;
+        }
+
+        .hero-content p {
+            font-size: 1.4rem;
+            color: #b0c8ff;
+        }
+
+
+        /* ==============================
+           MAIN CONTENT
+        ============================== */
+
+        .main-content {
+            max-width: 1400px;
+
+            margin: 0 auto;
+
+            padding:
+                4rem 2rem;
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(
+                    auto-fit,
+                    minmax(320px, 1fr)
+                );
+
+            gap: 2rem;
+        }
+
+        .card {
+            background:
+                rgba(20, 10, 55, 0.7);
+
+            backdrop-filter:
+                blur(16px);
+
+            border:
+                1px solid
+                rgba(0, 255, 255, 0.25);
+
+            border-radius: 20px;
+
+            padding: 2.2rem;
+
+            box-shadow:
+                0 15px 40px
+                rgba(0, 0, 0, 0.5);
+
+            transition:
+                all 0.3s;
+        }
+
+        .card:hover {
+            transform:
+                translateY(-8px);
+
+            box-shadow:
+                0 25px 60px
+                rgba(0, 255, 255, 0.25);
+        }
+
+        .card h3 {
+            font-size: 1.7rem;
+
+            color: #00d4ff;
+
+            margin-bottom: 1.2rem;
+
+            text-shadow:
+                0 0 8px #00d4ff;
+        }
+
+
+        /* ==============================
+           QUICK ACTIONS
+        ============================== */
+
+        .quick-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .action-btn {
+            padding: 1.2rem;
+
+            background:
+                rgba(0, 255, 255, 0.12);
+
+            border:
+                1px solid
+                rgba(0, 255, 255, 0.4);
+
+            border-radius: 12px;
+
+            color: #00ffff;
+
+            font-size: 1.05rem;
+
+            text-decoration: none;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 10px;
+
+            text-align: center;
+
+            transition:
+                all 0.3s;
+        }
+
+        .action-btn:hover {
+            background:
+                rgba(0, 255, 255, 0.3);
+
+            box-shadow:
+                0 0 20px
+                rgba(0, 255, 255, 0.5);
+
+            transform:
+                translateY(-3px);
+        }
+
+
+        /* Live Camera Button */
+
+        .live-action {
+            color: #00ff9d;
+
+            border:
+                1px solid
+                rgba(0, 255, 157, 0.5);
+
+            background:
+                rgba(0, 255, 157, 0.10);
+        }
+
+        .live-action:hover {
+            color: #00ff9d;
+
+            background:
+                rgba(0, 255, 157, 0.25);
+
+            box-shadow:
+                0 0 22px
+                rgba(0, 255, 157, 0.5);
+        }
+
+
+        /* ==============================
+           STATUS
+        ============================== */
+
+        .status-online {
+            font-size: 2.8rem;
+
+            color: #00ff9d;
+
+            font-weight: 700;
+
+            text-shadow:
+                0 0 15px #00ff9d;
+        }
+
+
+        /* ==============================
+           ABOUT
+        ============================== */
+
+        .about-card {
+            grid-column:
+                1 / -1;
+        }
+
+        .about-card p {
+            font-size: 1.15rem;
+
+            line-height: 1.8;
+
+            color: #d0e0ff;
+        }
+
+
+        /* ==============================
+           FOOTER
+        ============================== */
+
+        footer {
+            background:
+                linear-gradient(
+                    135deg,
+                    #0a0015,
+                    #180030
+                );
+
+            padding:
+                3rem 2rem;
+
+            text-align: center;
+
+            border-top:
+                1px solid
+                rgba(0, 255, 255, 0.15);
+
+            color: #a0a0ff;
+
+            font-size: 0.95rem;
+        }
+
+
+        /* ==============================
+           RESPONSIVE
+        ============================== */
+
+        @media (max-width: 1000px) {
+
+            .nav-menu {
+                gap: 0.4rem;
+            }
+
+            .nav-btn {
+                padding:
+                    0.6rem 0.8rem;
+
+                font-size:
+                    0.9rem;
+            }
+
+        }
+
+
+        @media (max-width: 768px) {
+
+            .nav-menu {
+                display: none;
+
+                flex-direction:
+                    column;
+
+                position:
+                    absolute;
+
+                top: 100%;
+
+                left: 0;
+
+                width: 100%;
+
+                background:
+                    rgba(10, 5, 35, 0.98);
+
+                padding:
+                    1.8rem;
+            }
+
+            .nav-menu.active {
+                display: flex;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .hero-content h1 {
+                font-size: 2.7rem;
+            }
+
+            .main-content {
+                grid-template-columns:
+                    1fr;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- ==============================
+         NEON BACKGROUND
+    ============================== -->
+
+    <div class="bg-neon">
+
+        <div class="neon-orb"></div>
+
+        <div class="neon-orb"></div>
+
+        <div class="neon-orb"></div>
+
+    </div>
+
+
+
+    <!-- ==============================
+         NAVBAR
+    ============================== -->
+
+    <nav
+        class="navbar"
+        id="navbar"
+    >
+
+        <div class="nav-container">
+
+
+            <a
+                href="{% url 'userHome' %}"
+                class="nav-logo"
+            >
+
+                <i class="fas fa-shield-alt"></i>
+
+                Weapon Detection System
+
+            </a>
+
+
+            <div
+                class="menu-toggle"
+                id="mobileMenu"
+            >
+                ☰
+            </div>
+
+
+            <div
+                class="nav-menu"
+                id="navMenu"
+            >
+
+                <a
+                    href="{% url 'userHome' %}"
+                    class="nav-btn"
+                >
+                    <i class="fas fa-home"></i>
+                    Home
+                </a>
+
+
+                <a
+                    href="{% url 'training' %}"
+                    class="nav-btn"
+                >
+                    <i class="fas fa-chart-bar"></i>
+                    Training Results
+                </a>
+
+
+                <a
+                    href="{% url 'prediction' %}"
+                    class="nav-btn"
+                >
+                    <i class="fas fa-image"></i>
+                    Image Prediction
+                </a>
+
+
+                <!-- NEW LIVE DETECTION LINK -->
+
+                <a
+                    href="{% url 'liveDetection' %}"
+                    class="nav-btn live-nav"
+                >
+                    <i class="fas fa-video"></i>
+                    Live Detection
+                </a>
+
+
+                <a
+                    href="#about"
+                    class="nav-btn"
+                >
+                    <i class="fas fa-info-circle"></i>
+                    About
+                </a>
+
+
+                <a
+                    href="{% url 'log' %}"
+                    class="nav-btn"
+                >
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+
+    <!-- ==============================
+         HERO
+    ============================== -->
+
+    <section class="hero-section">
+
+        <canvas
+            id="transitCanvas"
+        ></canvas>
+
+
+        <div class="hero-content">
+
+            <h1>
+                Welcome{% if request.session.name %}, {{ request.session.name }}{% endif %}
+            </h1>
+
+            <p>
+                AI-Powered Weapon Detection Platform
+            </p>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ==============================
+         MAIN CONTENT
+    ============================== -->
+
+    <main class="main-content">
+
+
+        <!-- QUICK ACTIONS -->
+
+        <div class="card">
+
+            <h3>
+                <i class="fas fa-bolt"></i>
+                Quick Actions
+            </h3>
+
+
+            <div class="quick-actions">
+
+
+                <a
+                    href="{% url 'training' %}"
+                    class="action-btn"
+                >
+
+                    <i class="fas fa-chart-line"></i>
+
+                    View Training Results
+
+                </a>
+
+
+                <a
+                    href="{% url 'prediction' %}"
+                    class="action-btn"
+                >
+
+                    <i class="fas fa-image"></i>
+
+                    Upload Image for Prediction
+
+                </a>
+
+
+                <!-- NEW LIVE WEBCAM BUTTON -->
+
+                <a
+                    href="{% url 'liveDetection' %}"
+                    class="action-btn live-action"
+                >
+
+                    <i class="fas fa-video"></i>
+
+                    Start Live Webcam Detection
+
+                </a>
+
+
+            </div>
+
+        </div>
+
+
+
+        <!-- DETECTION MODES -->
+
+        <div class="card">
+
+            <h3>
+                <i class="fas fa-crosshairs"></i>
+                Detection Modes
+            </h3>
+
+
+            <p
+                style="
+                    color:#a0c0ff;
+                    line-height:1.8;
+                "
+            >
+
+                <strong style="color:#00ffff;">
+                    Image Detection
+                </strong>
+
+                <br>
+
+                Upload an image and let the trained
+                ResNet50 model classify the detected
+                weapon.
+
+                <br><br>
+
+
+                <strong style="color:#00ff9d;">
+                    Live Webcam Detection
+                </strong>
+
+                <br>
+
+                Use your browser camera to continuously
+                capture frames and perform weapon
+                classification.
+
+            </p>
+
+        </div>
+
+
+
+        <!-- SYSTEM STATUS -->
+
+        <div class="card">
+
+            <h3>
+                <i class="fas fa-server"></i>
+                System Status
+            </h3>
+
+
+            <p class="status-online">
+                Online
+            </p>
+
+
+            <p
+                style="
+                    margin-top:1rem;
+                    color:#b0c8ff;
+                    line-height:1.8;
+                "
+            >
+
+                ResNet50 Model:
+                <strong style="color:#00ff9d;">
+                    Ready
+                </strong>
+
+                <br>
+
+                Image Prediction:
+                <strong style="color:#00ff9d;">
+                    Available
+                </strong>
+
+                <br>
+
+                Webcam Detection:
+                <strong style="color:#00ff9d;">
+                    Available
+                </strong>
+
+            </p>
+
+        </div>
+
+
+
+        <!-- ABOUT -->
+
+        <div
+            class="card about-card"
+            id="about"
+        >
+
+            <h3>
+                <i class="fas fa-info-circle"></i>
+                About the Project
+            </h3>
+
+
+            <p>
+
+                The Real-Time Weapon Detection System
+                uses a trained ResNet50 deep-learning
+                model to classify weapon images.
+
+                Users can upload an image for prediction
+                or use the live webcam detection feature,
+                where camera frames are periodically
+                captured and sent to the Django backend
+                for classification.
+
+                The system displays the predicted weapon
+                category together with the model's
+                confidence score.
+
+            </p>
+
+        </div>
+
+
+    </main>
+
+
+
+    <!-- ==============================
+         FOOTER
+    ============================== -->
+
+    <footer>
+
+        <p>
+            © 2026 Real-Time Weapon Detection System
+            | Powered by AI
+        </p>
+
+    </footer>
+
+
+
+    <!-- ==============================
+         MOBILE MENU
+    ============================== -->
+
+    <script>
+
+        const mobileMenu =
+            document.getElementById(
+                'mobileMenu'
+            );
+
+        const navMenu =
+            document.getElementById(
+                'navMenu'
+            );
+
+
+        if (
+            mobileMenu &&
+            navMenu
+        ) {
+
+            mobileMenu.addEventListener(
+                'click',
+                () => {
+
+                    navMenu.classList.toggle(
+                        'active'
+                    );
+
+                }
+            );
+
+        }
+
+    </script>
+
+
+
+    <!-- ==============================
+         NEON PARTICLES
+    ============================== -->
+
+    <script>
+
+        const canvas =
+            document.getElementById(
+                'transitCanvas'
+            );
+
+        const ctx =
+            canvas.getContext('2d');
+
+
+        function resizeCanvas() {
+
+            canvas.width =
+                window.innerWidth;
+
+            canvas.height =
+                window.innerHeight;
+
+        }
+
+
+        resizeCanvas();
+
+
+        window.addEventListener(
+            'resize',
+            resizeCanvas
+        );
+
+
+        const particles = [];
+
+        const particleCount = 60;
+
+
+        class Particle {
+
+            constructor() {
+
+                this.x =
+                    Math.random() *
+                    canvas.width;
+
+                this.y =
+                    Math.random() *
+                    canvas.height;
+
+                this.size =
+                    Math.random() * 3 + 1;
+
+                this.speedX =
+                    Math.random() * 0.8 - 0.4;
+
+                this.speedY =
+                    Math.random() * 0.8 - 0.4;
+
+                this.color =
+                    'rgba(0,255,255,0.4)';
+
+            }
+
+
+            update() {
+
+                this.x +=
+                    this.speedX;
+
+                this.y +=
+                    this.speedY;
+
+
+                if (
+                    this.x < 0 ||
+                    this.x > canvas.width
+                ) {
+
+                    this.speedX *= -1;
+
+                }
+
+
+                if (
+                    this.y < 0 ||
+                    this.y > canvas.height
+                ) {
+
+                    this.speedY *= -1;
+
+                }
+
+            }
+
+
+            draw() {
+
+                ctx.fillStyle =
+                    this.color;
+
+                ctx.beginPath();
+
+                ctx.arc(
+                    this.x,
+                    this.y,
+                    this.size,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fill();
+
+            }
+
+        }
+
+
+        for (
+            let i = 0;
+            i < particleCount;
+            i++
+        ) {
+
+            particles.push(
+                new Particle()
+            );
+
+        }
+
+
+        function animate() {
+
+            ctx.fillStyle =
+                'rgba(10,5,35,0.08)';
+
+            ctx.fillRect(
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+
+            particles.forEach(
+                particle => {
+
+                    particle.update();
+
+                    particle.draw();
+
+                }
+            );
+
+
+            requestAnimationFrame(
+                animate
+            );
+
+        }
+
+
+        animate();
+
+    </script>
+
+
+</body>
+
+</html>
